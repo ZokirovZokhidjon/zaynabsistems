@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaynab sistems — Classified Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan: #00f0ff;
+      --gold: #ffd700;
+      --dark: #05080f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--dark);
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0d172a 0%, #04070d 100%);
+    }
+
+    .bg-split {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      opacity: 0.45;
+      filter: contrast(1.08) saturate(0.95);
+    }
+
+    .bg-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .bg-left {
+      mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 55%, transparent 100%);
+    }
+
+    .bg-right {
+      mask-image: linear-gradient(to left, rgba(0,0,0,0.95) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.95) 55%, transparent 100%);
+    }
+
+    .hud-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(5, 8, 15, 0.32) 0%, rgba(3, 6, 12, 0.92) 86%);
+      pointer-events: none;
+    }
+
+    /* Center Circular Spy Emblem */
+    .spy-hub-wrap {
+      position: relative;
+      width: 330px;
+      height: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .spy-hub-wrap {
+        width: 390px;
+        height: 390px;
+      }
+    }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 240, 255, 0.48);
+      box-shadow: 0 0 38px rgba(0, 240, 255, 0.18), inset 0 0 25px rgba(0, 240, 255, 0.12);
+      animation: spinSlow 28s linear infinite;
+    }
+
+    .ring-mid {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--gold);
+      border-bottom-color: var(--cyan);
+      animation: spinReverse 16s linear infinite;
+    }
+
+    .ring-center-btn {
+      position: relative;
+      z-index: 2;
+      width: 274px;
+      height: 274px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(16, 28, 48, 0.94), rgba(5, 9, 18, 0.97));
+      border: 2px solid rgba(255, 215, 0, 0.72);
+      box-shadow:
+        0 0 42px rgba(0, 240, 255, 0.25),
+        inset 0 0 30px rgba(0, 240, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    @media (min-width: 640px) {
+      .ring-center-btn {
+        width: 318px;
+        height: 318px;
+        padding: 30px;
+      }
+    }
+
+    .spy-hub-wrap:hover .ring-center-btn {
+      transform: scale(1.03);
+      border-color: var(--gold);
+      box-shadow:
+        0 0 55px rgba(255, 215, 0, 0.35),
+        0 0 40px rgba(0, 240, 255, 0.3),
+        inset 0 0 32px rgba(0, 240, 255, 0.2);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Layer -->
+  <div class="bg-layer">
+    <div class="bg-split">
+      <img id="bgLeftImg" src="logoZZ.webp" alt="Agent" class="bg-photo bg-left" onerror="this.style.opacity='0'" />
+      <img id="bgRightImg" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTG-uVeH5_d40bC6MDogFmuaMyLlitJZlRSOwuvmZipek_vExE_Y7Wxv_Q&s=10" alt="Zaynab" class="bg-photo bg-right" onerror="this.style.opacity='0'" />
+    </div>
+    <div class="hud-grid"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Top Tactical Bar -->
+  <header class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-8 py-4 border-b border-cyan-500/20 bg-slate-950/60 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+      <span class="font-orbitron text-xs sm:text-sm tracking-widest text-cyan-300 uppercase">ZAYNAB SISTEMS // AGENT 007 HUB</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleBgModal()" class="text-xs px-3 py-1.5 rounded border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/10 transition">
+        Фон расмлари
+      </button>
+      <a href="cabinet.html" class="text-xs px-3.5 py-1.5 rounded border border-amber-400/60 bg-amber-400/15 text-amber-300 hover:bg-amber-400 hover:text-slate-950 font-semibold transition">
+        Кабинетга кириш
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Center Hub -->
+  <main class="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-68px)] px-4 py-8">
+    <div onclick="goToCabinet()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToCabinet();}" class="spy-hub-wrap" title="Кабинетга кириш учун босинг">
+      <div class="ring-outer"></div>
+      <div class="ring-mid"></div>
+
+      <div class="ring-center-btn">
+        <div class="text-[10px] font-orbitron tracking-[0.28em] text-cyan-400 uppercase mb-2">
+          007 // CLASSIFIED VAULT
+        </div>
+        <h1 class="font-orbitron text-xl sm:text-2xl font-bold text-amber-400 tracking-wider leading-snug">
+          Zaynab sistems
+        </h1>
+        <p class="text-xs text-slate-300 mt-2 max-w-[200px]">
+          Шахсий махфий базага кириш учун марказни босинг
+        </p>
+        <span class="mt-4 inline-block px-3.5 py-1 rounded-full text-[11px] font-orbitron tracking-widest uppercase border border-cyan-400/50 text-cyan-300 bg-cyan-500/10">
+          ENTER CABINET →
+        </span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Background Images Modal -->
+  <div id="bgModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md p-5 rounded-xl border border-amber-400/50 bg-slate-950">
+      <h3 class="font-orbitron text-sm text-amber-400 mb-3">Орқа фон расмларини юклаш</h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">Чап томон расми:</label>
+          <input type="file" accept="image/*" onchange="loadLocalBg(event, 'left')" class="w-full text-slate-300" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Ўнг томон расми:</label>
+          <input type="file" accept="image/*" onchange="loadLocalBg(event, 'right')" class="w-full text-slate-300" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button onclick="toggleBgModal()" class="px-4 py-1.5 rounded bg-amber-400 text-slate-950 font-bold text-xs">Ёпиш</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToCabinet() {
+      window.location.href = "cabinet.html";
+    }
+
+    function toggleBgModal() {
+      document.getElementById("bgModal").classList.toggle("hidden");
+    }
+
+    function loadLocalBg(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (side === "left") {
+          document.getElementById("bgLeftImg").src = e.target.result;
+          document.getElementById("bgLeftImg").style.opacity = "1";
+          localStorage.setItem("zaynab_bg_left", e.target.result);
+        } else {
+          document.getElementById("bgRightImg").src = e.target.result;
+          document.getElementById("bgRightImg").style.opacity = "1";
+          localStorage.setItem("zaynab_bg_right", e.target.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedLeft = localStorage.getItem("zaynab_bg_left");
+      const savedRight = localStorage.getItem("zaynab_bg_right");
+      if (savedLeft) {
+        document.getElementById("bgLeftImg").src = savedLeft;
+        document.getElementById("bgLeftImg").style.opacity = "1";
+      }
+      if (savedRight) {
+        document.getElementById("bgRightImg").src = savedRight;
+        document.getElementById("bgRightImg").style.opacity = "1";
+      }
+    });
+  </script>
+</body>
+</html>

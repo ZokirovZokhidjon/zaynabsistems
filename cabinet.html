@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaynab sistems — Cabinet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan: #00f0ff;
+      --gold: #ffd700;
+      --dark: #05080f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--dark);
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0d172a 0%, #04070d 100%);
+    }
+
+    .bg-split {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      opacity: 0.42;
+      filter: contrast(1.08) saturate(0.95);
+    }
+
+    .bg-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .bg-left {
+      mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 55%, transparent 100%);
+    }
+
+    .bg-right {
+      mask-image: linear-gradient(to left, rgba(0,0,0,0.95) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.95) 55%, transparent 100%);
+    }
+
+    .hud-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(5, 8, 15, 0.35) 0%, rgba(3, 6, 12, 0.92) 85%);
+      pointer-events: none;
+    }
+
+    .spy-circle-wrap {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .spy-circle-wrap {
+        width: 390px;
+        height: 390px;
+      }
+    }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.18), inset 0 0 25px rgba(0, 240, 255, 0.12);
+      animation: spinSlow 28s linear infinite;
+    }
+
+    .ring-mid {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--gold);
+      border-bottom-color: var(--cyan);
+      animation: spinReverse 16s linear infinite;
+    }
+
+    .ring-inner-card {
+      position: relative;
+      z-index: 2;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(16, 28, 48, 0.94), rgba(5, 9, 18, 0.97));
+      border: 2px solid rgba(255, 215, 0, 0.65);
+      box-shadow:
+        0 0 40px rgba(0, 240, 255, 0.25),
+        inset 0 0 30px rgba(0, 240, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (min-width: 640px) {
+      .ring-inner-card {
+        width: 320px;
+        height: 320px;
+        padding: 34px;
+      }
+    }
+
+    .secret-input {
+      width: 100%;
+      background: rgba(2, 6, 14, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      color: var(--gold);
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      letter-spacing: 3px;
+      padding: 11px 34px 11px 14px;
+      border-radius: 9999px;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .secret-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+    }
+
+    .shake {
+      animation: shakeAnim 0.38s ease-in-out;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-layer">
+    <div class="bg-split">
+      <img id="bgLeftImg" src="photo_2026-06-04_16-32-27.jpg" alt="Agent" class="bg-photo bg-left" onerror="this.style.opacity='0'" />
+      <img id="bgRightImg" src="photo_2026-10-02_10-54-41.jpg" alt="Zaynab" class="bg-photo bg-right" onerror="this.style.opacity='0'" />
+    </div>
+    <div class="hud-grid"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Top Tactical Bar -->
+  <header class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-8 py-4 border-b border-cyan-500/20 bg-slate-950/60 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <span id="dbStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="dbStatusText" class="font-orbitron text-xs sm:text-sm tracking-widest text-cyan-300 uppercase">ZAYNAB SISTEMS // RTDB READY</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleBgModal()" class="text-xs px-3 py-1.5 rounded border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/10 transition">
+        Фон расмлари
+      </button>
+      <a href="index.html" class="text-xs px-3 py-1.5 rounded border border-amber-400/40 text-amber-300 hover:bg-amber-500/10 transition">
+        Асосий саҳифа
+      </a>
+      <button id="headerLogoutBtn" onclick="logoutCabinet()" class="hidden text-xs px-3 py-1.5 rounded border border-rose-500/60 bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white font-semibold transition">
+        Чиқиш
+      </button>
+    </div>
+  </header>
+
+  <!-- LOGIN VIEW -->
+  <main id="loginSection" class="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-68px)] px-4 py-8">
+    <div id="spyCircleCard" class="spy-circle-wrap">
+      <div class="ring-outer"></div>
+      <div class="ring-mid"></div>
+
+      <div class="ring-inner-card">
+        <div class="text-[10px] font-orbitron tracking-[0.28em] text-cyan-400 uppercase mb-1">
+          CLASSIFIED ACCESS
+        </div>
+        <h1 class="font-orbitron text-lg sm:text-xl font-bold text-amber-400 tracking-wider mb-1">
+          Zaynab sistems
+        </h1>
+        <p class="text-xs text-slate-400 mb-4">
+          Махфий код (телефон рақам)
+        </p>
+
+        <form id="authForm" onsubmit="handleLogin(event)" class="w-full">
+          <div class="relative w-full">
+            <input
+              id="secretPhoneInput"
+              type="password"
+              inputmode="tel"
+              autocomplete="off"
+              placeholder="•••••••••••••"
+              class="secret-input"
+              required
+            />
+            <button
+              type="button"
+              onclick="toggleVisibility()"
+              title="Кўриш / Яшириш"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-cyan-400/70 hover:text-amber-300 text-xs"
+            >
+              👁
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="mt-4 w-full py-2 rounded-full font-orbitron text-xs tracking-widest uppercase bg-gradient-to-r from-cyan-500/20 via-amber-400/25 to-cyan-500/20 border border-amber-400/70 text-amber-300 hover:bg-amber-400 hover:text-slate-950 font-semibold transition"
+          >
+            КИРИШ
+          </button>
+        </form>
+
+        <div id="loginError" class="text-[11px] text-rose-400 font-semibold mt-2.5 h-4"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- CABINET VIEW -->
+  <section id="cabinetSection" class="hidden relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 p-4 rounded-xl border border-amber-400/40 bg-slate-950/85 backdrop-blur-md">
+      <div>
+        <div class="text-xs font-orbitron text-cyan-400 tracking-widest">PROJECT: ZAYNABSISTEMS // EUROPE-WEST1 RTDB</div>
+        <h2 class="font-orbitron text-xl sm:text-2xl text-amber-400 font-bold">Zaynab sistems — Шахсий Информацион База</h2>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="px-3.5 py-2 rounded-lg text-xs font-orbitron border border-amber-400/50 text-amber-300 hover:bg-amber-500/15 transition">
+          Асосий саҳифа
+        </a>
+        <button onclick="logoutCabinet()" class="px-4 py-2 rounded-lg text-xs font-orbitron border border-rose-500/60 bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white font-semibold transition">
+          Чиқиш
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Add Record Form -->
+      <div class="p-5 rounded-xl border border-cyan-500/30 bg-slate-950/85 backdrop-blur-md">
+        <h3 class="font-orbitron text-sm text-amber-300 tracking-wider uppercase mb-4">+ Янги Маълумот Қўшиш</h3>
+        <form onsubmit="addRecord(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Файл ёки материал номи</label>
+            <input id="itemName" type="text" required placeholder="Масалан: Театр учун сценарий"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Файл тури</label>
+            <select id="itemType" onchange="onTypeChange()"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-sm text-white focus:border-amber-400 outline-none">
+              <option value="OFFICE">Office (Word / Excel / PPT) — Диск / Силка</option>
+              <option value="PDF">PDF Ҳужжат — Диск / Силка</option>
+              <option value="JPG">Расм (JPG / PNG) — Диск / Силка</option>
+              <option value="MP3">MP3 Аудио — Google Диск силкаси</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="linkLabel" class="block text-xs text-slate-300 mb-1">Google Диск ёки файл силкаси</label>
+            <input id="itemLink" type="url" required placeholder="https://drive.google.com/..."
+              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Расм (JPG) силкаси (ихтиёрий)</label>
+            <input id="itemThumb" type="url" placeholder="https://.../rasm.jpg"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-sm text-white focus:border-amber-400 outline-none" />
+          </div>
+
+          <div id="uploadStatus" class="text-xs text-cyan-300 min-h-[16px]"></div>
+
+          <button id="saveBtn" type="submit"
+            class="w-full py-2.5 rounded-lg font-orbitron text-xs tracking-widest uppercase bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition">
+            Базага Сақлаш
+          </button>
+        </form>
+      </div>
+
+      <!-- Records List -->
+      <div class="lg:col-span-2 p-5 rounded-xl border border-cyan-500/30 bg-slate-950/85 backdrop-blur-md">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="font-orbitron text-sm text-cyan-300 tracking-wider uppercase">Сақланган Файллар Базаси</h3>
+          <input id="searchInput" oninput="renderRecords()" type="text" placeholder="Қидириш..."
+            class="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-xs text-white focus:border-amber-400 outline-none" />
+        </div>
+
+        <div id="recordsList" class="space-y-3 max-h-[480px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Background Images Modal -->
+  <div id="bgModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md p-5 rounded-xl border border-amber-400/50 bg-slate-950">
+      <h3 class="font-orbitron text-sm text-amber-400 mb-3">Орқа фон расмларини юклаш</h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">Чап томон расми:</label>
+          <input type="file" accept="image/*" onchange="loadLocalBg(event, 'left')" class="w-full text-slate-300" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Ўнг томон расми:</label>
+          <input type="file" accept="image/*" onchange="loadLocalBg(event, 'right')" class="w-full text-slate-300" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button onclick="toggleBgModal()" class="px-4 py-1.5 rounded bg-amber-400 text-slate-950 font-bold text-xs">Ёпиш</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+    import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYMxT1u9aWP2ZVd8VW5qOAVqdCqeM2Frk",
+      authDomain: "zaynabsistems.firebaseapp.com",
+      databaseURL: "https://zaynabsistems-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "zaynabsistems",
+      storageBucket: "zaynabsistems.firebasestorage.app",
+      messagingSenderId: "753900178357",
+      appId: "1:753900178357:web:5b03d5f28e966d4cc8e7fc",
+      measurementId: "G-3KF3L5Z94Z"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const db = getDatabase(app);
+    const vaultRef = ref(db, "zaynab_vault_items");
+
+    const SECRET_PASS = "+998501191146";
+    let allRecords = [];
+
+    function normalizePhone(val) {
+      let cleaned = val.trim().replace(/[\s\-()]/g, "");
+      if (cleaned === "998501191146") cleaned = "+998501191146";
+      return cleaned;
+    }
+
+    window.handleLogin = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("secretPhoneInput");
+      const err = document.getElementById("loginError");
+      const card = document.getElementById("spyCircleCard");
+
+      if (normalizePhone(input.value) === SECRET_PASS) {
+        err.textContent = "";
+        input.value = "";
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("cabinetSection").classList.remove("hidden");
+        document.getElementById("headerLogoutBtn").classList.remove("hidden");
+        renderRecords();
+      } else {
+        err.textContent = "ACCESS DENIED // НОТЎҒРИ МАХФИЙ РАҚАМ";
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      }
+    };
+
+    window.toggleVisibility = function() {
+      const input = document.getElementById("secretPhoneInput");
+      input.type = input.type === "password" ? "text" : "password";
+    };
+
+    window.logoutCabinet = function() {
+      document.getElementById("cabinetSection").classList.add("hidden");
+      document.getElementById("headerLogoutBtn").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+      document.getElementById("secretPhoneInput").value = "";
+    };
+
+    window.onTypeChange = function() {
+      const type = document.getElementById("itemType").value;
+      const linkLabel = document.getElementById("linkLabel");
+      if (type === "MP3") {
+        linkLabel.textContent = "Google Диск силкаси (MP3 учун)";
+      } else {
+        linkLabel.textContent = "Google Диск ёки файл силкаси";
+      }
+    };
+
+    window.addRecord = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById("itemName").value.trim();
+      const type = document.getElementById("itemType").value;
+      const link = document.getElementById("itemLink").value.trim();
+      const thumb = document.getElementById("itemThumb").value.trim();
+      const statusEl = document.getElementById("uploadStatus");
+      const saveBtn = document.getElementById("saveBtn");
+
+      if (!name || !link) return;
+
+      saveBtn.disabled = true;
+      statusEl.textContent = "Сақланмоқда...";
+
+      try {
+        const newItemRef = push(vaultRef);
+        await set(newItemRef, {
+          name,
+          type,
+          link,
+          thumb,
+          storage: type === "MP3" ? "Google Drive" : "Drive / Link + RTDB",
+          createdAt: Date.now(),
+          date: new Date().toLocaleDateString("uz-UZ")
+        });
+
+        e.target.reset();
+        onTypeChange();
+        statusEl.textContent = "Базага муваффақиятли сақланди!";
+        setTimeout(() => { statusEl.textContent = ""; }, 2500);
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Сақлашда хатолик: Realtime Database қоидаларини текширинг.";
+      } finally {
+        saveBtn.disabled = false;
+      }
+    };
+
+    window.deleteRecord = async function(id) {
+      try {
+        await remove(ref(db, `zaynab_vault_items/${id}`));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    window.renderRecords = function() {
+      const list = document.getElementById("recordsList");
+      if (!list) return;
+      const q = (document.getElementById("searchInput")?.value || "").toLowerCase();
+      const filtered = allRecords.filter(r =>
+        (r.name || "").toLowerCase().includes(q) || (r.type || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 border border-dashed border-cyan-500/25 rounded-lg">Базада ҳозирча файл топилмади.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-lg bg-slate-900/90 border border-cyan-500/25 hover:border-amber-400/50 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            ${item.thumb
+              ? `<img src="${item.thumb}" alt="thumb" class="w-11 h-11 rounded object-cover border border-amber-400/40 shrink-0" />`
+              : `<div class="w-11 h-11 rounded bg-cyan-950/70 border border-cyan-400/30 flex items-center justify-center font-orbitron text-[10px] text-amber-300 shrink-0">${item.type}</div>`
+            }
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.type} • ${item.storage || "RTDB"} • ${item.date || ""}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded text-xs bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition">Очиш</a>` : ""}
+            <button onclick="deleteRecord('${item.id}')" class="px-2.5 py-1.5 rounded text-xs bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500 hover:text-white transition">✕</button>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    window.toggleBgModal = function() {
+      document.getElementById("bgModal").classList.toggle("hidden");
+    };
+
+    window.loadLocalBg = function(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (side === "left") {
+          document.getElementById("bgLeftImg").src = e.target.result;
+          document.getElementById("bgLeftImg").style.opacity = "1";
+          localStorage.setItem("zaynab_bg_left", e.target.result);
+        } else {
+          document.getElementById("bgRightImg").src = e.target.result;
+          document.getElementById("bgRightImg").style.opacity = "1";
+          localStorage.setItem("zaynab_bg_right", e.target.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    onValue(vaultRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      allRecords = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderRecords();
+    }, (error) => {
+      console.error("DB read error:", error);
+      const dot = document.getElementById("dbStatusDot");
+      const txt = document.getElementById("dbStatusText");
+      if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+      if (txt) txt.textContent = "ZAYNAB SISTEMS // CHECK DB RULES";
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedLeft = localStorage.getItem("zaynab_bg_left");
+      const savedRight = localStorage.getItem("zaynab_bg_right");
+      if (savedLeft) {
+        document.getElementById("bgLeftImg").src = savedLeft;
+        document.getElementById("bgLeftImg").style.opacity = "1";
+      }
+      if (savedRight) {
+        document.getElementById("bgRightImg").src = savedRight;
+        document.getElementById("bgRightImg").style.opacity = "1";
+      }
+    });
+  </script>
+</body>
+</html>
